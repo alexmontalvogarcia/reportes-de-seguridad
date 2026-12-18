@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reportes de Seguridad</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#1b2430;--mut:#5b6776;--bd:#cfd6df;--pri:#1f5fbf;--ptx:#fff;--err:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12161c;--card:#1c232c;--tx:#e8edf3;--mut:#9aa7b6;--bd:#334050;--pri:#5b9bf5;--ptx:#08121f;--err:#ff7b6b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12161c;--card:#1c232c;--tx:#e8edf3;--mut:#9aa7b6;--bd:#334050;--pri:#5b9bf5;--ptx:#08121f;--err:#ff7b6b;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--pri);color:var(--ptx);padding:18px 16px 0}
+header h1{margin:0;font-size:20px}header p{margin:2px 0 10px;font-size:13px;opacity:.9}
+nav{display:flex;gap:4px}
+nav button{flex:1;background:transparent;color:var(--ptx);border-radius:10px 10px 0 0;opacity:.7;padding:10px}
+nav button.on{background:var(--bg);color:var(--tx);opacity:1}
+main{max-width:720px;margin:0 auto;padding:14px}
+fieldset{background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:0 0 14px;padding:12px 14px 14px}
+legend{font-weight:700;padding:0 6px;color:var(--pri)}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px}
+textarea{min-height:90px;resize:vertical}
+.row{display:flex;gap:10px}.row>div{flex:1;min-width:0}
+.chk{display:flex;align-items:center;gap:8px;font-weight:400;margin-top:12px}.chk input{width:auto}
+button{font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px;width:100%;background:var(--pri);color:var(--ptx);cursor:pointer}
+button.sec{background:transparent;color:var(--pri);border:1px solid var(--pri);margin-top:8px}
+button.small{width:auto;padding:8px 12px;font-size:14px;margin-top:6px}
+.bad{border-color:var(--err)}
+#msg,#rmsg{margin:10px 0;font-size:14px;min-height:20px}
+.err{color:var(--err)}.ok{color:var(--pri)}
+.hint{font-size:12px;color:var(--mut);margin-top:4px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}
+th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left}
+th{background:var(--bg);color:var(--mut);position:sticky;top:0}
+td button{padding:5px 10px;font-size:12px;width:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}.top button{width:auto}
+[hidden]{display:none!important}
+.th{position:relative;width:76px;height:76px}.th img{width:100%;height:100%;object-fit:cover;border-radius:8px;border:1px solid var(--bd)}.th button{position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;padding:0;font-size:14px;line-height:1}
+</style>
+</head>
+<body>
+<header><h1>Reportes de seguridad</h1><p>Llena el formulario, guarda el registro y descarga tu PDF.</p>
+<nav><button id="t1" class="on" type="button">Nuevo reporte</button><button id="t2" type="button">Registros</button></nav></header>
+<main>
+<section id="v1">
+<form id="f" onsubmit="return false" novalidate>
+<fieldset><legend>Datos del incidente</legend>
+<label for="tipo">Tipo de incidente *</label>
+<select id="tipo" required>
+<option value="">Selecciona…</option><option>Acto inseguro</option><option>Agresión</option><option>Robo</option><option>Uso indebido de equipo o maquinaria</option><option>Otro</option>
+</select>
+<input id="tipoOtro" placeholder="¿Cuál otro tipo de incidente?" hidden style="margin-top:8px">
+<div class="row"><div><label for="fecha">Fecha *</label><input type="date" id="fecha" required></div><div><label for="hora">Hora *</label><input type="time" id="hora" required></div></div>
+<label for="gravedad">Gravedad *</label>
+<select id="gravedad" required><option value="">Selecciona…</option><option>Baja</option><option>Media</option><option>Alta</option><option>Crítica</option></select>
+<label for="lugar">Lugar del incidente *</label>
+<select id="lugar" required>
+<option value="">Selecciona…</option><option>Patio de contenedores</option><option>Taller de mantenimiento</option><option>Taller de reparación de contenedores</option><option>Área de cámaras refrigeradas</option><option>SADER</option><option>Área de inspección de contenedores</option><option>Andenes de refrigerados</option><option>Almacén de mercancías</option><option>Tratamiento de contenedores</option><option>Otra área</option>
+</select>
+<input id="lugarOtro" placeholder="¿Cuál otra área?" hidden style="margin-top:8px">
+<button type="button" class="sec small" id="gps">Agregar mi ubicación GPS</button>
+<div class="hint" id="gpsout"></div>
+</fieldset>
+<fieldset><legend>Descripción</legend>
+<label for="desc">¿Qué ocurrió? *</label>
+<textarea id="desc" placeholder="Describe los hechos con el mayor detalle posible" required></textarea>
+<label for="pers">Personas involucradas o testigos</label>
+<textarea id="pers" placeholder="Nombres, descripción física, cargo…"></textarea>
+<label for="acc">Acciones tomadas</label>
+<textarea id="acc" placeholder="Qué se hizo al momento del incidente"></textarea>
+<label for="rec">Recomendaciones</label>
+<textarea id="rec"></textarea>
+</fieldset>
+<fieldset><legend>Fotos (máx. 4)</legend>
+<div class="row"><div><button type="button" class="sec small" id="cam">Tomar foto</button></div><div><button type="button" class="sec small" id="gal">Elegir de galería</button></div></div>
+<input type="file" id="fcam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fgal" accept="image/*" multiple hidden>
+<div class="hint" id="fcnt">0 de 4 fotos</div>
+<div id="thumbs" class="row" style="flex-wrap:wrap;margin-top:8px"></div>
+</fieldset>
+<fieldset><legend>Quien reporta</legend>
+<label class="chk"><input type="checkbox" id="anon"> Reporte anónimo</label>
+<div id="rep">
+<label for="nom">Nombre completo *</label><input id="nom" autocomplete="name">
+<label for="con">Teléfono o correo</label><input id="con" autocomplete="tel">
+</div>
+</fieldset>
+<div id="msg" role="status"></div>
+<button type="button" id="go">Guardar y generar PDF</button>
+<button type="button" class="sec" id="clr">Limpiar formulario</button>
+</form>
+</section>
+<section id="v2" hidden>
+<div class="top"><strong id="cnt">Registros</strong><button type="button" id="xl">Exportar a Excel</button></div>
+<div class="hint">Los registros se guardan en este teléfono. Exporta a Excel para tener un respaldo.</div>
+<div id="rmsg" role="status"></div>
+<div class="wrap"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Gravedad</th><th>Lugar</th><th>Reporta</th><th>PDF</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+</main>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const KEY="rs_reportes_v1";
+let gps="",rows=[];
+function load(){try{rows=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){rows=[]}rows.sort((a,b)=>(b.creado||"").localeCompare(a.creado||""))}
+function persist(){localStorage.setItem(KEY,JSON.stringify(rows))}
+const native=()=>{const C=window.Capacitor;return !!(C&&C.isNativePlatform&&C.isNativePlatform())};
+function setDefaults(){
+  const p=n=>String(n).padStart(2,"0"),d=new Date();
+  $("fecha").value=d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+  $("hora").value=p(d.getHours())+":"+p(d.getMinutes());
+}
+setDefaults();
+function tab(n){$("v1").hidden=n!==1;$("v2").hidden=n!==2;$("t1").className=n===1?"on":"";$("t2").className=n===2?"on":""}
+$("t1").onclick=()=>tab(1);$("t2").onclick=()=>tab(2);
+$("anon").onchange=()=>{$("rep").style.display=$("anon").checked?"none":"block"};
+$("gps").onclick=async()=>{
+  $("gpsout").textContent="Obteniendo ubicación…";
+  try{
+    let la,lo;const G=native()&&window.Capacitor.Plugins.Geolocation;
+    if(G){await G.requestPermissions();const p=await G.getCurrentPosition({enableHighAccuracy:true,timeout:10000});la=p.coords.latitude;lo=p.coords.longitude}
+    else{const p=await new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:10000}));la=p.coords.latitude;lo=p.coords.longitude}
+    gps=la.toFixed(5)+", "+lo.toFixed(5);$("gpsout").textContent="Ubicación guardada: "+gps;
+  }catch(e){gps="";$("gpsout").textContent="No se pudo obtener la ubicación. Escribe el lugar manualmente."}
+};
+function resetForm(){
+  $("f").reset();gps="";fotos=[];renderFotos();$("gpsout").textContent="";$("rep").style.display="block";
+  $("tipoOtro").hidden=true;$("lugarOtro").hidden=true;setDefaults();
+  document.querySelectorAll(".bad").forEach(e=>e.classList.remove("bad"));
+}
+$("clr").onclick=()=>{resetForm();$("msg").textContent=""};
+$("tipo").onchange=()=>{$("tipoOtro").hidden=$("tipo").value!=="Otro"};
+$("lugar").onchange=()=>{$("lugarOtro").hidden=$("lugar").value!=="Otra área"};
+let fotos=[];
+function shrink(file){return new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement("canvas");
+    c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);URL.revokeObjectURL(u);ok({d:c.toDataURL("image/jpeg",.7),w:w,h:h})};
+  img.onerror=()=>no({message:"No se pudo leer la imagen"});img.src=u})}
+function renderFotos(){
+  $("fcnt").textContent=fotos.length+" de 4 fotos";const t=$("thumbs");t.textContent="";
+  fotos.forEach((f,i)=>{const w=document.createElement("div"),im=document.createElement("img"),b=document.createElement("button");
+    w.className="th";im.src=f.d;b.type="button";b.textContent="×";b.onclick=()=>{fotos.splice(i,1);renderFotos()};
+    w.appendChild(im);w.appendChild(b);t.appendChild(w)});
+}
+async function addFiles(list){
+  for(const f of list){if(fotos.length>=4){say("Máximo 4 fotos.","err");break}
+    try{fotos.push(await shrink(f))}catch(e){say(e.message,"err")}}
+  renderFotos();
+}
+$("cam").onclick=()=>$("fcam").click();$("gal").onclick=()=>$("fgal").click();
+$("fcam").onchange=async e=>{await addFiles(e.target.files);e.target.value=""};
+$("fgal").onchange=async e=>{await addFiles(e.target.files);e.target.value=""};
+const idb=()=>new Promise((ok,no)=>{const q=indexedDB.open("rs_fotos",1);q.onupgradeneeded=()=>q.result.createObjectStore("f");q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function fput(k,v){const d=await idb();return new Promise((ok,no)=>{const t=d.transaction("f","readwrite");t.objectStore("f").put(v,k);t.oncomplete=ok;t.onerror=()=>no(t.error)})}
+async function fget(k){const d=await idb();return new Promise((ok,no)=>{const q=d.transaction("f").objectStore("f").get(k);q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>no(q.error)})}
+async function fdel(k){try{const d=await idb();d.transaction("f","readwrite").objectStore("f").delete(k)}catch(e){}}
+function say(t,c){$("msg").textContent=t;$("msg").className=c||""}
+function rsay(t,c){$("rmsg").textContent=t;$("rmsg").className=c||""}
+function folio(){
+  const d=new Date(),p=n=>String(n).padStart(2,"0");
+  return "RS-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds());
+}
+function valid(){
+  const req=["tipo","fecha","hora","gravedad","lugar","desc"];
+  if(!$("anon").checked)req.push("nom");
+  if($("tipo").value==="Otro")req.push("tipoOtro");
+  if($("lugar").value==="Otra área")req.push("lugarOtro");
+  let ok=true;
+  document.querySelectorAll(".bad").forEach(e=>e.classList.remove("bad"));
+  req.forEach(id=>{if(!$(id).value.trim()){$(id).classList.add("bad");ok=false}});
+  return ok;
+}
+const fmtF=f=>(f||"").split("-").reverse().join("/");
+function record(){
+  const a=$("anon").checked;
+  return {folio:folio(),creado:new Date().toISOString(),tipo:$("tipo").value==="Otro"?"Otro: "+$("tipoOtro").value.trim():$("tipo").value,fecha:$("fecha").value,hora:$("hora").value,
+    gravedad:$("gravedad").value,lugar:$("lugar").value==="Otra área"?"Otra área: "+$("lugarOtro").value.trim():$("lugar").value,nfotos:fotos.length,gps:gps,desc:$("desc").value.trim(),pers:$("pers").value.trim(),
+    acc:$("acc").value.trim(),rec:$("rec").value.trim(),anonimo:a,nombre:a?"":$("nom").value.trim(),contacto:a?"":$("con").value.trim()};
+}
+function buildPdf(r,fotos){
+  const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"pt",format:"letter"});
+  const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=48,mw=W-2*M;
+  let y=0;
+  doc.setFillColor(31,95,191);doc.rect(0,0,W,70,"F");
+  doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(20);doc.text("REPORTE DE SEGURIDAD",M,36);
+  doc.setFontSize(10);doc.setFont("helvetica","normal");doc.text("Folio: "+r.folio,M,54);
+  doc.text("Generado: "+new Date(r.creado).toLocaleString("es-MX"),W-M,54,{align:"right"});
+  doc.setTextColor(30);y=96;
+  const need=h=>{if(y+h>H-50){doc.addPage();y=M}};
+  const sec=t=>{need(34);doc.setFont("helvetica","bold");doc.setFontSize(12);doc.setTextColor(31,95,191);doc.text(t.toUpperCase(),M,y);doc.setDrawColor(31,95,191);doc.line(M,y+4,W-M,y+4);doc.setTextColor(30);y+=22};
+  const fld=(k,v)=>{
+    v=(v||"").trim()||"—";
+    doc.setFontSize(10);doc.setFont("helvetica","bold");
+    const lines=doc.splitTextToSize(v,mw-110);need(lines.length*13+6);
+    doc.text(k,M,y);doc.setFont("helvetica","normal");doc.text(lines,M+110,y);y+=lines.length*13+6;
+  };
+  const blk=(k,v)=>{
+    v=(v||"").trim()||"—";
+    doc.setFontSize(10);doc.setFont("helvetica","bold");need(30);doc.text(k,M,y);y+=14;
+    doc.setFont("helvetica","normal");
+    doc.splitTextToSize(v,mw).forEach(l=>{need(14);doc.text(l,M,y);y+=13});y+=8;
+  };
+  sec("Datos del incidente");
+  fld("Tipo:",r.tipo);fld("Fecha:",fmtF(r.fecha));fld("Hora:",r.hora);
+  fld("Gravedad:",r.gravedad);fld("Lugar:",r.lugar);
+  if(r.gps)fld("Coordenadas GPS:",r.gps);
+  y+=8;sec("Descripción de los hechos");
+  blk("¿Qué ocurrió?",r.desc);blk("Personas involucradas / testigos",r.pers);
+  blk("Acciones tomadas",r.acc);blk("Recomendaciones",r.rec);
+  if(fotos&&fotos.length){
+    y+=4;sec("Evidencia fotográfica");
+    const cw=(mw-12)/2;let col=0,rowH=0;
+    fotos.forEach(f=>{
+      const h=cw*f.h/f.w;
+      if(col===0){need(h+10);rowH=h}else rowH=Math.max(rowH,h);
+      doc.addImage(f.d,"JPEG",M+col*(cw+12),y,cw,h);
+      if(col===1){y+=rowH+12;col=0;rowH=0}else col=1;
+    });
+    if(col===1)y+=rowH+12;
+  }
+  y+=4;sec("Quien reporta");
+  if(r.anonimo)fld("Reporte:","Anónimo");
+  else{fld("Nombre:",r.nombre);fld("Contacto:",r.contacto)}
+  need(80);y+=40;doc.setDrawColor(90);doc.line(M,y,M+200,y);doc.line(W-M-200,y,W-M,y);
+  doc.setFontSize(9);doc.text("Firma de quien reporta",M,y+12);doc.text("Recibido por / Supervisor",W-M-200,y+12);
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120);doc.text(r.folio+"  ·  Página "+i+" de "+n,W/2,H-24,{align:"center"})}
+  return doc;
+}
+
+async function saveFile(name,b64,mime){
+  if(native()){
+    const {Filesystem,Share}=window.Capacitor.Plugins;
+    const r=await Filesystem.writeFile({path:name,data:b64,directory:"CACHE"});
+    await Share.share({title:name,url:r.uri,dialogTitle:"Guardar o compartir "+name});
+    return;
+  }
+  const bin=atob(b64),u=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u],{type:mime})),l=document.createElement("a");
+  l.href=url;l.download=name;document.body.appendChild(l);l.click();l.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+const cancelled=e=>/cancel/i.test((e&&e.message)||"");
+async function savePdf(r,fl){
+  if(!fl&&r.nfotos){try{fl=await fget(r.folio)}catch(e){fl=[]}}
+  const b64=buildPdf(r,fl).output("datauristring").split(",")[1];
+  await saveFile("Reporte-"+r.folio+".pdf",b64,"application/pdf");
+}
+$("go").onclick=async()=>{
+  if(!valid()){say("Completa los campos marcados en rojo.","err");return}
+  const r=record();let saved=false;
+  try{rows.unshift(r);persist();saved=true;renderRows()}catch(e){rows.shift()}
+  if(saved&&fotos.length){try{await fput(r.folio,fotos)}catch(e){}}
+  const fl=fotos.slice();
+  const base=saved?"Registro guardado (folio "+r.folio+"). ":"No se pudo guardar el registro en el teléfono. ";
+  try{
+    await savePdf(r,fl);
+    say(base+"PDF generado.",saved?"ok":"err");
+    if(saved)resetForm();
+  }catch(e){
+    say(base+(cancelled(e)?"Se canceló el guardado del PDF.":"No se pudo generar el PDF"+(e&&e.message?": "+e.message:".")),"err");
+  }
+};
+function renderRows(){
+  const tb=$("tb");tb.textContent="";
+  $("cnt").textContent=rows.length+(rows.length===1?" registro":" registros");
+  rows.forEach(r=>{
+    const tr=document.createElement("tr");
+    [r.folio,fmtF(r.fecha),r.hora,r.tipo,r.gravedad,r.lugar,r.anonimo?"Anónimo":r.nombre].forEach(v=>{
+      const td=document.createElement("td");td.textContent=v||"";tr.appendChild(td)});
+    const t1=document.createElement("td"),b=document.createElement("button");
+    b.type="button";b.textContent="PDF";
+    b.onclick=async()=>{try{await savePdf(r);rsay("PDF generado.","ok")}catch(e){rsay(cancelled(e)?"Cancelado.":"No se pudo generar el PDF"+(e&&e.message?": "+e.message:"."),"err")}};
+    t1.appendChild(b);tr.appendChild(t1);
+    const t2=document.createElement("td"),d=document.createElement("button");
+    d.type="button";d.className="sec";d.style.marginTop="0";d.textContent="Borrar";
+    d.onclick=()=>{
+      if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="¿Seguro?";setTimeout(()=>{d.dataset.ok="";d.textContent="Borrar"},3000);return}
+      rows=rows.filter(x=>x.folio!==r.folio);fdel(r.folio);try{persist()}catch(e){}renderRows();
+    };
+    t2.appendChild(d);tr.appendChild(t2);tb.appendChild(tr);
+  });
+}
+$("xl").onclick=async()=>{
+  if(!rows.length){rsay("Aún no hay registros para exportar.","err");return}
+  try{
+    const data=rows.map(r=>({"Folio":r.folio,"Fecha":fmtF(r.fecha),"Hora":r.hora,"Tipo":r.tipo,"Gravedad":r.gravedad,"Lugar":r.lugar,"Fotos":r.nfotos||0,"GPS":r.gps||"","Descripción":r.desc,"Personas involucradas":r.pers||"","Acciones tomadas":r.acc||"","Recomendaciones":r.rec||"","Reporta":r.anonimo?"Anónimo":r.nombre,"Contacto":r.contacto||"","Registrado":r.creado}));
+    const ws=XLSX.utils.json_to_sheet(data);
+    ws["!cols"]=[18,12,8,26,10,30,7,18,50,30,30,30,22,22,24].map(w=>({wch:w}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Reportes");
+    await saveFile("Reportes-seguridad.xlsx",XLSX.write(wb,{type:"base64",bookType:"xlsx"}),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    rsay("Excel generado.","ok");
+  }catch(e){rsay(cancelled(e)?"Cancelado.":"No se pudo exportar"+(e&&e.message?": "+e.message:"."),"err")}
+};
+load();renderRows();
+</script>
+</body>
+</html>
