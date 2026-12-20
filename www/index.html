@@ -110,6 +110,10 @@ td button{padding:5px 10px;font-size:12px;width:auto}
 <div class="wrap"><table><thead><tr><th>Folio</th><th>Fecha</th><th>Hora</th><th>Tipo</th><th>Gravedad</th><th>Lugar</th><th>PDF</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 </section>
 </main>
+<div id="camBox" hidden style="position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)">
+<video id="camVid" playsinline autoplay muted style="flex:1;min-height:0;width:100%;object-fit:contain"></video>
+<div class="row" style="padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px))"><div><button type="button" id="camShot">Capturar</button></div><div><button type="button" class="sec" id="camClose">Cancelar</button></div></div>
+</div>
 <script src="lib/jspdf.umd.min.js"></script>
 <script src="lib/xlsx.full.min.js"></script>
 <script>
@@ -169,15 +173,37 @@ function shrinkUrl(u){return new Promise((ok,no)=>{const img=new Image();
   img.onload=()=>{const k=Math.min(1,1000/Math.max(img.width,img.height)),w=Math.round(img.width*k),h=Math.round(img.height*k),c=document.createElement("canvas");
     c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);ok({d:c.toDataURL("image/jpeg",.7),w:w,h:h})};
   img.onerror=()=>no({message:"No se pudo leer la imagen"});img.src=u})}
+let camStream=null;
+const emsg=e=>(e&&(e.message||e.name||e.code))||String(e);
+function closeCam(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}$("camVid").srcObject=null;$("camBox").hidden=true}
+async function openCam(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {message:"el dispositivo no permite abrir la cámara desde la app"};
+  camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+  const v=$("camVid");v.srcObject=camStream;$("camBox").hidden=false;await v.play();
+}
+$("camShot").onclick=()=>{
+  const v=$("camVid");if(!v.videoWidth)return;
+  const k=Math.min(1,1000/Math.max(v.videoWidth,v.videoHeight)),w=Math.round(v.videoWidth*k),h=Math.round(v.videoHeight*k),c=document.createElement("canvas");
+  c.width=w;c.height=h;c.getContext("2d").drawImage(v,0,0,w,h);
+  if(fotos.length<4){fotos.push({d:c.toDataURL("image/jpeg",.7),w:w,h:h});renderFotos()}
+  closeCam();
+};
+$("camClose").onclick=closeCam;
 $("cam").onclick=async()=>{
-  const C=native()&&window.Capacitor.Plugins.Camera;
-  if(!C){$("fcam").click();return}
   if(fotos.length>=4){say("Máximo 4 fotos.","err");return}
-  try{
-    const p=await C.getPhoto({quality:80,resultType:"dataUrl",source:"CAMERA",correctOrientation:true,width:1600});
-    fotos.push(await shrinkUrl(p.dataUrl));renderFotos();
-  }catch(e){
-    if(!/cancel/i.test((e&&e.message)||""))say("No se pudo abrir la cámara"+(e&&e.message?": "+e.message:"")+". Revisa el permiso de cámara en Ajustes del teléfono.","err");
+  if(!native()){$("fcam").click();return}
+  const C=window.Capacitor.Plugins.Camera;let e1="";
+  if(C){
+    try{
+      const p=await C.getPhoto({quality:80,resultType:"dataUrl",source:"CAMERA",correctOrientation:true,width:1600});
+      fotos.push(await shrinkUrl(p.dataUrl));renderFotos();say("");return;
+    }catch(e){if(/cancel/i.test(emsg(e)))return;e1=emsg(e)}
+  }else e1="componente de cámara no disponible";
+  try{say("");await openCam()}
+  catch(e){
+    closeCam();
+    say("No se pudo abrir la cámara. Detalle: "+e1+" / "+emsg(e)+". Revisa Ajustes → Apps → Reportes de Seguridad → Permisos → Cámara.","err");
+    $("fcam").click();
   }
 };
 $("gal").onclick=()=>$("fgal").click();
