@@ -97,7 +97,8 @@ td button{padding:5px 10px;font-size:12px;width:auto}
 <fieldset><legend>Firmas (opcional)</legend>
 <div class="hint">Firma con el dedo dentro de cada recuadro. Si prefieres firmar en papel, déjalos en blanco.</div>
 <div class="pad"><label>Nombre y firma · Departamento de seguridad</label><canvas id="sg0" width="600" height="200"></canvas><button type="button" class="sec small" data-clr="0">Borrar firma</button></div>
-<div class="pad" id="pad1"><label id="lPad1">Nombre y firma · Personal reportado</label><canvas id="sg1" width="600" height="200"></canvas><button type="button" class="sec small" data-clr="1">Borrar firma</button></div>
+<div class="pad" id="pad1"><label id="lPad1">Nombre y firma · Personal reportado</label><canvas id="sg1" width="600" height="200"></canvas><button type="button" class="sec small" data-clr="1">Borrar firma</button>
+<label class="chk" id="negoBox"><input type="checkbox" id="nego"> El trabajador se negó a firmar</label></div>
 <div class="pad" id="pad2"><label>Nombre y firma · Jefe inmediato</label><canvas id="sg2" width="600" height="200"></canvas><button type="button" class="sec small" data-clr="2">Borrar firma</button></div>
 </fieldset>
 <div id="msg" role="status"></div>
@@ -137,17 +138,22 @@ const pads=[0,1,2].map(i=>{
   const c=$("sg"+i),x=c.getContext("2d");x.lineWidth=3;x.lineCap="round";x.lineJoin="round";x.strokeStyle="#111";
   const o={c:c,x:x,ink:false,down:false,lx:0,ly:0};
   const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
-  c.addEventListener("pointerdown",e=>{e.preventDefault();try{c.setPointerCapture(e.pointerId)}catch(_){}
+  c.addEventListener("pointerdown",e=>{e.preventDefault();if(o.locked)return;try{c.setPointerCapture(e.pointerId)}catch(_){}
     o.down=true;const q=pt(e);o.lx=q[0];o.ly=q[1];x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]+.1,q[1]+.1);x.stroke();o.ink=true});
   c.addEventListener("pointermove",e=>{if(!o.down)return;e.preventDefault();const q=pt(e);
     x.beginPath();x.moveTo(o.lx,o.ly);x.lineTo(q[0],q[1]);x.stroke();o.lx=q[0];o.ly=q[1]});
   const up=()=>{o.down=false};c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);
   return o});
+function setNego(on){
+  $("nego").checked=on;pads[1].locked=on;pads[1].c.style.opacity=on?".35":"1";
+  if(on)clearPad(1);
+}
+$("nego").onchange=()=>setNego($("nego").checked);
 function clearPad(i){const o=pads[i];o.x.clearRect(0,0,o.c.width,o.c.height);o.ink=false}
 document.querySelectorAll("[data-clr]").forEach(b=>b.onclick=()=>clearPad(+b.dataset.clr));
 const getFirmas=()=>pads.some(p=>p.ink)?pads.map(p=>p.ink?p.c.toDataURL("image/png"):null):null;
 function resetForm(){
-  [0,1,2].forEach(clearPad);
+  [0,1,2].forEach(clearPad);setNego(false);
   $("f").reset();fotos=[];renderFotos();
   $("lugarOtro").hidden=true;applyTipo();setDefaults();
   document.querySelectorAll(".bad").forEach(e=>e.classList.remove("bad"));
@@ -168,7 +174,8 @@ function applyTipo(){
   if(!ro){$("rob").value="";$("rob").classList.remove("bad")}
   $("lPers").textContent=ro?"Personas involucradas *":"Personas involucradas o testigos";
   $("lPad1").textContent="Nombre y firma · "+(ci?"Departamento de proyectos":"Personal reportado");
-  $("pad2").hidden=ci;
+  $("pad2").hidden=ci;$("negoBox").hidden=ci;
+  if(ci)setNego(false);
   if(ci!==prevCi){clearPad(1);clearPad(2)}
   prevCi=ci;
   if(!ac)clr(["tnom","tmat","tpue","tdecl"]);
@@ -259,7 +266,7 @@ function record(){
   const ci=$("tipo").value==="Condición insegura",ro=$("tipo").value==="Robo";
   const acc=$("tipo").value==="Accidente de trabajo";
   return {folio:folio(),creado:new Date().toISOString(),tipo:$("tipo").value==="Otro"?"Otro: "+$("tipoOtro").value.trim():$("tipo").value,fecha:$("fecha").value,hora:$("hora").value,
-    gravedad:$("gravedad").value,lugar:$("lugar").value==="Otra área"?"Otra área: "+$("lugarOtro").value.trim():$("lugar").value,nfotos:fotos.length,jefe:ci?"":$("jefe").value.trim(),trab:ci?"":$("trab").value.trim(),mat:ci?"":$("mat").value.trim(),pue:ci?"":$("pue").value.trim(),tnom:acc?$("tnom").value.trim():"",tmat:acc?$("tmat").value.trim():"",tpue:acc?$("tpue").value.trim():"",tdecl:acc?$("tdecl").value.trim():"",desc:$("desc").value.trim(),pers:$("pers").value.trim(),rob:ro?$("rob").value.trim():"",
+    gravedad:$("gravedad").value,lugar:$("lugar").value==="Otra área"?"Otra área: "+$("lugarOtro").value.trim():$("lugar").value,nfotos:fotos.length,jefe:ci?"":$("jefe").value.trim(),trab:ci?"":$("trab").value.trim(),mat:ci?"":$("mat").value.trim(),pue:ci?"":$("pue").value.trim(),tnom:acc?$("tnom").value.trim():"",tmat:acc?$("tmat").value.trim():"",tpue:acc?$("tpue").value.trim():"",tdecl:acc?$("tdecl").value.trim():"",desc:$("desc").value.trim(),pers:$("pers").value.trim(),rob:ro?$("rob").value.trim():"",nego:!ci&&$("nego").checked,
     acc:$("acc").value.trim(),rec:$("rec").value.trim()};
 }
 const DOC={empresa:"AGM VERACRUZ, S.A. DE C.V.",titulo:"REPORTE DE ACTOS INSEGUROS",codigo:"ACL-SE-RE-RAI",version:"01",fechaVersion:"10/02/26",
@@ -321,7 +328,14 @@ function buildPdf(r,fotos,firmas){
   const roles=ci?["Departamento de seguridad","Departamento de proyectos"]:["Departamento de seguridad","Personal reportado","Jefe inmediato"];
   const gap=18,cw=(mw-(roles.length-1)*gap)/roles.length;
   doc.setDrawColor(90);doc.setLineWidth(.8);doc.setFont("helvetica","normal");doc.setTextColor(30);
-  roles.forEach((t,k)=>{const x=M+k*(cw+gap);if(firmas&&firmas[k]){const ih=Math.min((cw-8)/3,50),iw=ih*3;doc.addImage(firmas[k],"PNG",x+(cw-iw)/2,y-ih-2,iw,ih)}doc.line(x,y,x+cw,y);doc.setFontSize(9);doc.text("Nombre y firma",x+cw/2,y+12,{align:"center"});doc.setFont("helvetica","bold");doc.text(t,x+cw/2,y+24,{align:"center"});doc.setFont("helvetica","normal")});
+  roles.forEach((t,k)=>{const x=M+k*(cw+gap);
+    if(!ci&&k===1&&r.nego){
+      const tx="El trabajador se negó a firmar",a=8,rad=a*Math.PI/180;
+      doc.setFont("helvetica","bolditalic");doc.setFontSize(9);doc.setTextColor(95,140,225);
+      const tw=doc.getTextWidth(tx),cx=x+cw/2,cy=y-20;
+      doc.text(tx,cx-(tw/2)*Math.cos(rad),cy+(tw/2)*Math.sin(rad),{angle:a});
+      doc.setTextColor(30);doc.setFont("helvetica","normal");
+    }if(firmas&&firmas[k]){const ih=Math.min((cw-8)/3,50),iw=ih*3;doc.addImage(firmas[k],"PNG",x+(cw-iw)/2,y-ih-2,iw,ih)}doc.line(x,y,x+cw,y);doc.setFontSize(9);doc.text("Nombre y firma",x+cw/2,y+12,{align:"center"});doc.setFont("helvetica","bold");doc.text(t,x+cw/2,y+24,{align:"center"});doc.setFont("helvetica","normal")});
   y+=30;
   const n=doc.getNumberOfPages();
   const nota=doc.splitTextToSize(DOC.nota,mw);
@@ -389,9 +403,9 @@ function renderRows(){
 $("xl").onclick=async()=>{
   if(!rows.length){rsay("Aún no hay registros para exportar.","err");return}
   try{
-    const data=rows.map(r=>({"Folio":fol(r.folio),"Fecha":fmtF(r.fecha),"Hora":r.hora,"Tipo":r.tipo,"Gravedad":r.gravedad,"Lugar":r.lugar,"Jefe inmediato":r.jefe||"","Trabajador":r.trab||"","Matrícula":r.mat||"","Puesto":r.pue||"","Testigo":r.tnom||"","Matrícula testigo":r.tmat||"","Puesto testigo":r.tpue||"","Declaración testigo":r.tdecl||"","Fotos":r.nfotos||0,"Descripción":r.desc,"Personas involucradas":r.pers||"","Materiales o herramientas sustraídas":r.rob||"","Acciones tomadas":r.acc||"","Recomendaciones / acciones correctivas":r.rec||"","Registrado":r.creado}));
+    const data=rows.map(r=>({"Folio":fol(r.folio),"Fecha":fmtF(r.fecha),"Hora":r.hora,"Tipo":r.tipo,"Gravedad":r.gravedad,"Lugar":r.lugar,"Jefe inmediato":r.jefe||"","Trabajador":r.trab||"","Matrícula":r.mat||"","Puesto":r.pue||"","Testigo":r.tnom||"","Matrícula testigo":r.tmat||"","Puesto testigo":r.tpue||"","Declaración testigo":r.tdecl||"","Fotos":r.nfotos||0,"Descripción":r.desc,"Personas involucradas":r.pers||"","Materiales o herramientas sustraídas":r.rob||"","Acciones tomadas":r.acc||"","Recomendaciones / acciones correctivas":r.rec||"","Trabajador se negó a firmar":r.nego?"Sí":"","Registrado":r.creado}));
     const ws=XLSX.utils.json_to_sheet(data);
-    ws["!cols"]=[18,12,8,26,10,30,22,26,12,20,24,12,20,40,7,50,30,36,30,30,24].map(w=>({wch:w}));
+    ws["!cols"]=[18,12,8,26,10,30,22,26,12,20,24,12,20,40,7,50,30,36,30,30,14,24].map(w=>({wch:w}));
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Reportes");
     await saveFile("Reportes-seguridad.xlsx",XLSX.write(wb,{type:"base64",bookType:"xlsx"}),"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     rsay("Excel generado.","ok");
